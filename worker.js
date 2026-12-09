@@ -33,7 +33,7 @@ async function groqChat(env, system, history) {
   const errs = [];
   for (const model of GROQ_MODELS) {
     try {
-      const body = { model, messages, temperature: 0.8, max_tokens: 500 };
+      const body = { model, messages, temperature: 0.8, max_tokens: 800 };
       if (/gpt-oss/.test(model)) body.reasoning_effort = 'low';
       const j = await post('https://api.groq.com/openai/v1/chat/completions', { Authorization: 'Bearer ' + env.GROQ_KEY }, body, 12000);
       const out = j?.choices?.[0]?.message?.content?.trim();
@@ -49,7 +49,7 @@ async function geminiChat(env, system, history) {
   const errs = [];
   for (const model of GEMINI_MODELS) {
     try {
-      const gc = { temperature: 0.8, maxOutputTokens: 500, thinkingConfig: /2\.5/.test(model) ? { thinkingBudget: 0 } : { thinkingLevel: 'low' } };
+      const gc = { temperature: 0.8, maxOutputTokens: 1200, thinkingConfig: /2\.5/.test(model) ? { thinkingBudget: 0 } : { thinkingLevel: 'low' } };
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
       let j;
       try { j = await post(url, { 'x-goog-api-key': env.GEMINI_KEY }, { systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: gc }, 15000); }
@@ -75,7 +75,7 @@ async function openaiStyle(url, key, model, system, history, label) {
 }
 
 async function chat(env, body) {
-  const system = String(body.system || '').slice(0, 8000);
+  const system = String(body.system || '').slice(0, 16000);
   const history = (Array.isArray(body.messages) ? body.messages : []).slice(-12);
   const steps = [];
   if (env.GROQ_KEY) steps.push(['Groq', () => groqChat(env, system, history)]);
